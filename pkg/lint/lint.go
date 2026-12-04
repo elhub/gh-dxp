@@ -138,7 +138,7 @@ func Run(exe ghutil.Executor, settings *config.Settings, opts *Options) error {
 	}
 	args = append(args, "-e", "MEGALINTER_CONFIG="+megalinterConfig)
 	if !opts.LintAll && opts.Directory == "" {
-		changedFiles, err := ghutil.GetChangedFiles(exe)
+		changedFiles, err := ghutil.GetChangedFilesForLint(exe)
 		if err != nil {
 			return err
 		}
