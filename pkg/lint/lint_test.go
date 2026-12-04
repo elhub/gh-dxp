@@ -22,7 +22,7 @@ func TestRun_LintNoErrors(t *testing.T) {
 	mockExe.On("Command", "git", []string{"fetch", "origin", "main"}).Return("", nil)
 	mockExe.On("Command", "git", []string{"remote", "set-head", "origin", "--auto"}).Return("", nil)
 	mockExe.On("Command", "git", []string{"symbolic-ref", "--short", "refs/remotes/origin/HEAD"}).Return("origin/main", nil)
-	mockExe.On("Command", "git", []string{"diff", "--name-only", "origin/main", "--relative"}).Return("/pkg/source.go\n/pkg/source2.go", nil)
+	mockExe.On("Command", "git", []string{"diff", "--name-only", "origin/main", "--relative", "--diff-filter=d"}).Return("/pkg/source.go\n/pkg/source2.go", nil)
 
 	linterArgs := []string{
 		"mega-linter-runner", "--image", testConfig.MegalinterImageVersion,
@@ -48,7 +48,7 @@ func TestRun_LintHasErrors(t *testing.T) {
 	mockExe.On("Command", "git", []string{"fetch", "origin", "main"}).Return("", nil)
 	mockExe.On("Command", "git", []string{"remote", "set-head", "origin", "--auto"}).Return("", nil)
 	mockExe.On("Command", "git", []string{"symbolic-ref", "--short", "refs/remotes/origin/HEAD"}).Return("origin/main", nil)
-	mockExe.On("Command", "git", []string{"diff", "--name-only", "origin/main", "--relative"}).Return("/pkg/source.go\n/pkg/source2.go", nil)
+	mockExe.On("Command", "git", []string{"diff", "--name-only", "origin/main", "--relative", "--diff-filter=d"}).Return("/pkg/source.go\n/pkg/source2.go", nil)
 
 	linterArgs := []string{
 		"mega-linter-runner", "--image", testConfig.MegalinterImageVersion,
@@ -94,7 +94,7 @@ func TestRun_LintWithFix(t *testing.T) {
 	mockExe.On("Command", "git", []string{"fetch", "origin", "main"}).Return("", nil)
 	mockExe.On("Command", "git", []string{"remote", "set-head", "origin", "--auto"}).Return("", nil)
 	mockExe.On("Command", "git", []string{"symbolic-ref", "--short", "refs/remotes/origin/HEAD"}).Return("origin/main", nil)
-	mockExe.On("Command", "git", []string{"diff", "--name-only", "origin/main", "--relative"}).Return("/pkg/source.go\n/pkg/source2.go", nil)
+	mockExe.On("Command", "git", []string{"diff", "--name-only", "origin/main", "--relative", "--diff-filter=d"}).Return("/pkg/source.go\n/pkg/source2.go", nil)
 
 	linterArgs := []string{
 		"mega-linter-runner", "--image", testConfig.MegalinterImageVersion,
@@ -117,7 +117,7 @@ func TestRun_LintWithNoExistingBranches(t *testing.T) {
 	}
 	mockExe := new(testutils.MockExecutor)
 	mockExe.On("Command", "git", []string{"branch"}).Return("", nil)
-	mockExe.On("Command", "git", []string{"status", "--porcelain"}).Return(" M /pkg/source.go\n M /pkg/source2.go", nil)
+	mockExe.On("Command", "git", []string{"status", "--porcelain"}).Return(" M /pkg/source.go\n M /pkg/source2.go\nAD /pkg/deleted.go", nil)
 
 	linterArgs := []string{
 		"mega-linter-runner", "--image", testConfig.MegalinterImageVersion,

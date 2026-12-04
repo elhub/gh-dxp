@@ -17,6 +17,15 @@ func FileExists(path string) bool {
 
 // GetChangedFiles returns a list of changed files in the current repo.
 func GetChangedFiles(exe Executor) ([]string, error) {
+	return getChangedFiles(exe, false)
+}
+
+// GetChangedFilesForLint returns changed files, excluding Git deletions even if recreated on disk.
+func GetChangedFilesForLint(exe Executor) ([]string, error) {
+	return getChangedFiles(exe, true)
+}
+
+func getChangedFiles(exe Executor, excludeDeleted bool) ([]string, error) {
 	branchString, err := exe.Command("git", "branch")
 	if err != nil {
 		return []string{}, err
@@ -27,6 +36,9 @@ func GetChangedFiles(exe Executor) ([]string, error) {
 	var changedFiles []string
 
 	if len(branchList) == 0 {
+		if excludeDeleted {
+			return getChanges(exe, regexp.MustCompile(`^[AMRT\s]{2}\s`))
+		}
 		changedFiles, err = GetTrackedChanges(exe)
 		if err != nil {
 			return []string{}, err
@@ -55,7 +67,11 @@ func GetChangedFiles(exe Executor) ([]string, error) {
 
 	headRef = strings.TrimSpace(headRef)
 	logger.Info("Checking for changes relative to the default branch: " + headRef)
-	changedFilesString, err := exe.Command("git", "diff", "--name-only", headRef, "--relative")
+	args := []string{"diff", "--name-only", headRef, "--relative"}
+	if excludeDeleted {
+		args = append(args, "--diff-filter=d")
+	}
+	changedFilesString, err := exe.Command("git", args...)
 	changedFiles = ConvertTerminalOutputIntoList(changedFilesString)
 	if err != nil {
 		return []string{}, err
