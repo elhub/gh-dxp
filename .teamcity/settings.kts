@@ -28,7 +28,6 @@ elhubProject(DEVXP, "gh-dxp") {
                     additionalParams = arrayListOf(
                         "-Dsonar.go.coverage.reportPaths=build/coverage.out",
                         "-Dsonar.exclusions=**/*_test.go",
-                        "-Dsonar.coverage.exclusions=**/*_test.go",
                         "-Dsonar.test.inclusions=**/*_test.go"
                     )
                 }
