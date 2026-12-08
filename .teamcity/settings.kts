@@ -24,7 +24,13 @@ elhubProject(DEVXP, "gh-dxp") {
                 outputArtifactRules = listOf(ArtifactRule.include("build.zip!**", "build/"))
                 sonarScanSettings = {
                     sonarProjectSources = "."
-                    additionalParams = arrayListOf("-Dsonar.go.coverage.reportPaths=build/coverage.out")
+                    sonarProjectTests = "."
+                    additionalParams = arrayListOf(
+                        "-Dsonar.go.coverage.reportPaths=build/coverage.out",
+                        "-Dsonar.exclusions=**/*_test.go",
+                        "-Dsonar.coverage.exclusions=**/*_test.go",
+                        "-Dsonar.test.inclusions=**/*_test.go"
+                    )
                 }
             }
             publishTag()
